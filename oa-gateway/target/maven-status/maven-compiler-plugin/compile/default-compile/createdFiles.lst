@@ -1,0 +1,4 @@
+com\oa\gateway\config\GatewayConfig.class
+com\oa\gateway\filter\CorsGlobalFilter.class
+com\oa\gateway\filter\JwtAuthGlobalFilter.class
+com\oa\gateway\OaGatewayApplication.class

@@ -1,0 +1,23 @@
+spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+    gateway:
+      routes:
+        - id: oa-system
+          uri: lb://oa-system
+          predicates:
+            - Path=/system/**,/auth/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "*"
+            allowed-methods: "*"
+            allowed-headers: "*"
+knife4j:
+  gateway:
+    enabled: true
+server:
+  port: 8080

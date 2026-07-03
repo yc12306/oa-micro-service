@@ -1,0 +1,51 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0.36
+    container_name: oa-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: oa_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      oa-net:
+
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    container_name: oa-nacos
+    restart: always
+    environment:
+      MODE: standalone
+      MYSQL_SERVICE_HOST: mysql
+      MYSQL_SERVICE_DB_NAME: oa_db
+      MYSQL_SERVICE_USER: root
+      MYSQL_SERVICE_PASSWORD: root123456
+    ports:
+      - "8848:8848"
+    depends_on:
+      - mysql
+    networks:
+      oa-net:
+
+  redis:
+    image: redis:7-alpine
+    container_name: oa-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      oa-net:
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  oa-net:

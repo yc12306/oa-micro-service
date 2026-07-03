@@ -1,0 +1,64 @@
+server:
+
+  port: 8080
+
+
+
+spring:
+
+  application:
+
+    name: oa-gateway
+
+  cloud:
+
+    nacos:
+
+      discovery:
+
+        server-addr: 127.0.0.1:8848
+
+    gateway:
+
+      discovery:
+
+        locator:
+
+          enabled: false
+
+      routes:
+
+        - id: oa-system-api
+
+          uri: lb://oa-system
+
+          predicates:
+
+            - Path=/auth/**,/system/**
+
+        - id: oa-system-doc
+
+          uri: lb://oa-system
+
+          predicates:
+
+            - Path=/doc.html,/webjars/**,/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html,/favicon.ico
+
+  data:
+
+    redis:
+
+      host: 127.0.0.1
+
+      port: 6379
+
+      database: 0
+
+
+
+logging:
+
+  level:
+
+    com.oa.gateway: debug
+
