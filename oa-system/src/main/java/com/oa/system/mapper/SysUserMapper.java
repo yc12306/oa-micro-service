@@ -14,8 +14,8 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
      * @param userId 用户ID
      * @return 角色权限标识列表
      */
-    @Select("SELECT r.role_code FROM sys_role r " +
+    @Select("SELECT r.role_key FROM sys_role r " +
             "INNER JOIN sys_user_role ur ON r.id = ur.role_id " +
-            "WHERE ur.user_id = #{userId} AND r.del_flag = 0 AND r.status = 1")
+            "WHERE ur.user_id = #{userId} AND r.del_flag = 0 AND r.status = 0")
     List<String> selectRoleKeysByUserId(@Param("userId") Long userId);
 }

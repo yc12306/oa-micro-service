@@ -76,6 +76,21 @@ public class SysUserServiceImpl implements SysUserService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updatePassword(Long userId, String oldPassword, String newPassword) {
+        SysUser user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new BusinessException("旧密码错误");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setUpdateTime(LocalDateTime.now());
+        userMapper.updateById(user);
+    }
+
+    @Override
     @OperLog(title = "用户管理", businessType = OperLogConstants.TYPE_INSERT)
     @Transactional(rollbackFor = Exception.class)
     public void createUser(UserSaveRequest request) {
@@ -193,6 +208,10 @@ public class SysUserServiceImpl implements SysUserService {
         }
     }
 
+    /**
+     * 将 SysUser 转换为 UserVO
+     * 🔥 修复：增强部门名称的回退逻辑，确保部门显示正确
+     */
     private UserVO toUserVO(SysUser user) {
         UserVO vo = new UserVO();
         vo.setId(user.getId());
@@ -204,11 +223,18 @@ public class SysUserServiceImpl implements SysUserService {
         vo.setStatus(user.getStatus());
         vo.setCreateTime(user.getCreateTime());
 
+        // 🔥 修复：增强部门名称的回退逻辑
         if (user.getDeptId() != null) {
             SysDept dept = deptMapper.selectById(user.getDeptId());
             if (dept != null) {
                 vo.setDeptName(dept.getDeptName());
+            } else {
+                // 部门已删除或不存在，设置默认提示
+                vo.setDeptName("部门已撤销");
             }
+        } else {
+            // deptId 为空才是真正的未分配
+            vo.setDeptName("未分配");
         }
 
         List<Long> roleIds = userRoleMapper.selectRoleIdsByUserId(user.getId());

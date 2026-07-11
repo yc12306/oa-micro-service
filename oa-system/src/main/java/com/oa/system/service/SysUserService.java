@@ -19,4 +19,5 @@ public interface SysUserService {
     void deleteUser(Long id);
 
     void assignRoles(UserRoleAssignRequest request);
+    void updatePassword(Long userId, String oldPassword, String newPassword);
 }

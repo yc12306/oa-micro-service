@@ -179,4 +179,5 @@ public class SysDeptServiceImpl implements SysDeptService {
         vo.setStatus(dept.getStatus());
         return vo;
     }
+
 }

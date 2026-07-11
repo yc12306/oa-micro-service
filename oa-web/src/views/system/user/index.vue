@@ -19,7 +19,7 @@
       </el-table-column>
       <el-table-column prop="status" label="状态" width="80">
         <template #default="{ row }">
-          <el-tag :type="row.status === 0 ? 'success' : 'danger'">{{ row.status === 0 ? '正常' : '停用' }}</el-tag>
+          <el-tag :type="row.status === 1 ? 'success' : 'danger'">{{ row.status === 1 ? '正常' : '停用' }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="220" fixed="right">
@@ -51,8 +51,8 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">
-            <el-radio :value="0">正常</el-radio>
-            <el-radio :value="1">停用</el-radio>
+            <el-radio :value="1">正常</el-radio>
+            <el-radio :value="0">停用</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
@@ -90,7 +90,8 @@ const query = reactive({ username: '' })
 const dialogVisible = ref(false)
 const roleDialogVisible = ref(false)
 const formRef = ref<FormInstance>()
-const form = reactive<UserVO>({ username: '', nickname: '', deptId: undefined, status: 0, password: '' })
+// 修复：默认状态改为 1（正常）
+const form = reactive<UserVO>({ username: '', nickname: '', deptId: undefined, status: 1, password: '' })
 const rules: FormRules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   deptId: [{ required: true, message: '请选择部门', trigger: 'change' }]
@@ -108,8 +109,14 @@ async function loadData() {
   }
 }
 
+// 修复：只取后端需要的字段，不包含 deptName
 function openDialog(row?: UserVO) {
-  Object.assign(form, row ? { ...row, password: '' } : { id: undefined, username: '', nickname: '', deptId: undefined, status: 0, password: '' })
+  if (row) {
+    const { id, username, nickname, deptId, status, roleIds } = row
+    Object.assign(form, { id, username, nickname, deptId, status, roleIds, password: '' })
+  } else {
+    Object.assign(form, { id: undefined, username: '', nickname: '', deptId: undefined, status: 1, password: '' })
+  }
   dialogVisible.value = true
 }
 

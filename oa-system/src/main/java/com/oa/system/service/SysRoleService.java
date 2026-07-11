@@ -6,6 +6,7 @@ import com.oa.common.constant.OperLogConstants;
 import com.oa.common.exception.BusinessException;
 import com.oa.system.dto.RoleSaveRequest;
 import com.oa.system.entity.SysRole;
+import com.oa.system.entity.SysUserRole;
 import com.oa.system.mapper.SysRoleMapper;
 import com.oa.system.mapper.SysUserRoleMapper;
 import com.oa.system.vo.RoleVO;
@@ -25,11 +26,15 @@ public class SysRoleService {
     private final SysUserRoleMapper userRoleMapper;
     private final DataScopeService dataScopeService;
 
+    /**
+     * 查询所有角色列表（显示所有角色，包括停用状态）
+     * @return 角色列表
+     */
     public List<RoleVO> listRoles() {
         List<SysRole> roles = roleMapper.selectList(
                 new LambdaQueryWrapper<SysRole>()
-                        .eq(SysRole::getStatus, 0)
-                        .orderByAsc(SysRole::getId)
+                        .eq(SysRole::getDelFlag, 0)  // 只过滤删除标志
+                        .orderByAsc(SysRole::getOrderNum)
         );
         return roles.stream().map(this::toVO).collect(Collectors.toList());
     }
@@ -87,8 +92,8 @@ public class SysRoleService {
             throw new BusinessException("角色不存在");
         }
         Long count = userRoleMapper.selectCount(
-                new LambdaQueryWrapper<com.oa.system.entity.SysUserRole>()
-                        .eq(com.oa.system.entity.SysUserRole::getRoleId, id)
+                new LambdaQueryWrapper<SysUserRole>()
+                        .eq(SysUserRole::getRoleId, id)
         );
         if (count != null && count > 0) {
             throw new BusinessException("角色已分配给用户，无法删除");

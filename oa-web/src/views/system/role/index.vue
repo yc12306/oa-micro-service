@@ -7,7 +7,9 @@
       <el-table-column prop="roleKey" label="角色标识" />
       <el-table-column prop="status" label="状态" width="100">
         <template #default="{ row }">
-          <el-tag :type="row.status === 0 ? 'success' : 'danger'">{{ row.status === 0 ? '正常' : '停用' }}</el-tag>
+          <el-tag :type="row.status === 0 ? 'success' : 'danger'">
+            {{ row.status === 0 ? '正常' : '停用' }}
+          </el-tag>
         </template>
       </el-table-column>
       <el-table-column v-if="userStore.isAdmin" label="操作" width="160">
@@ -20,12 +22,16 @@
 
     <el-dialog v-model="dialogVisible" :title="form.id ? '编辑角色' : '新增角色'" width="450px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="角色名称" prop="roleName"><el-input v-model="form.roleName" /></el-form-item>
-        <el-form-item label="角色标识" prop="roleKey"><el-input v-model="form.roleKey" /></el-form-item>
+        <el-form-item label="角色名称" prop="roleName">
+          <el-input v-model="form.roleName" />
+        </el-form-item>
+        <el-form-item label="角色标识" prop="roleKey">
+          <el-input v-model="form.roleKey" />
+        </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">
-            <el-radio :value="0">正常</el-radio>
-            <el-radio :value="1">停用</el-radio>
+            <el-radio :label="0">正常</el-radio>
+            <el-radio :label="1">停用</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
@@ -65,7 +71,11 @@ async function loadData() {
 }
 
 function openDialog(row?: RoleVO) {
-  Object.assign(form, row || { id: undefined, roleName: '', roleKey: '', status: 0 })
+  if (row) {
+    Object.assign(form, { ...row })
+  } else {
+    Object.assign(form, { id: undefined, roleName: '', roleKey: '', status: 0 })
+  }
   dialogVisible.value = true
 }
 

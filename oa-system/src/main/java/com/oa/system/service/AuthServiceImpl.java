@@ -19,6 +19,7 @@ import org.springframework.util.StringUtils;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -28,15 +29,11 @@ public class AuthServiceImpl implements AuthService {
     private final SysUserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final SysMenuService menuService;
 
-    /**
-     * 临时方法：生成 BCrypt 加密密码
-     * 运行后复制输出的密文，更新到数据库
-     */
     public static void main(String[] args) {
         String encoded = new BCryptPasswordEncoder().encode("123456");
         System.out.println("新密码: " + encoded);
-        // 输出: $2a$10$NkM6FpC5X5X5X5X5X5X5X5O5X5X5X5X5X5X5X5X5X5X5X5X5X5
     }
 
     @Override
@@ -101,7 +98,7 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException(500, "系统缓存异常，请稍后重试");
         }
 
-        // 8. 构建响应
+        // 8. 构建响应（不在这里获取权限，由前端后续请求获取）
         LoginResponse response = new LoginResponse();
         response.setToken(token);
         response.setUserId(user.getId());
@@ -110,6 +107,7 @@ public class AuthServiceImpl implements AuthService {
         response.setDeptId(user.getDeptId());
         response.setRoles(roleSet);
         response.setExpireSeconds(expireSeconds);
+        // 权限由前端登录后单独请求 /system/menu/permissions 获取
         return response;
     }
 

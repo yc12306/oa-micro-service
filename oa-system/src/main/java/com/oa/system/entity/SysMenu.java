@@ -18,7 +18,7 @@ public class SysMenu {
 
     private String menuName;
 
-    private Integer menuType; // 1目录 2菜单 3按钮
+    private Integer menuType;
 
     private String path;
 
@@ -30,9 +30,9 @@ public class SysMenu {
 
     private Integer orderNum;
 
-    private Integer status;  // 1启用 0停用
+    private Integer status;
 
-    private Integer delFlag; // 0未删除 1已删除
+    private Integer delFlag;
 
     private LocalDateTime createTime;
 

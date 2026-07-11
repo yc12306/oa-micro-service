@@ -3,17 +3,19 @@
     <el-button type="success" @click="openDialog()" style="margin-bottom: 16px">新增部门</el-button>
 
     <el-table :data="tableData" v-loading="loading" row-key="id" border default-expand-all
-      :tree-props="{ children: 'children' }">
+              :tree-props="{ children: 'children' }">
       <el-table-column prop="deptName" label="部门名称" />
       <el-table-column prop="orderNum" label="排序" width="80" />
       <el-table-column prop="leader" label="负责人" width="120" />
       <el-table-column prop="phone" label="电话" width="140" />
       <el-table-column prop="status" label="状态" width="80">
         <template #default="{ row }">
-          <el-tag :type="row.status === 0 ? 'success' : 'danger'">{{ row.status === 0 ? '正常' : '停用' }}</el-tag>
+          <el-tag :type="row.status === 0 ? 'success' : 'danger'">
+            {{ row.status === 0 ? '正常' : '停用' }}
+          </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="160">
+      <el-table-column label="操作" width="200">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDialog(row, true)">编辑</el-button>
           <el-button link type="success" @click="openDialog(undefined, false, row.id)">新增下级</el-button>
@@ -26,11 +28,11 @@
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="上级部门" prop="parentId">
           <el-tree-select
-            v-model="form.parentId"
-            :data="parentTree"
-            :props="{ label: 'deptName', value: 'id', children: 'children' }"
-            check-strictly
-            style="width: 100%"
+              v-model="form.parentId"
+              :data="parentTree"
+              :props="{ label: 'deptName', value: 'id', children: 'children' }"
+              check-strictly
+              style="width: 100%"
           />
         </el-form-item>
         <el-form-item label="部门名称" prop="deptName"><el-input v-model="form.deptName" /></el-form-item>
@@ -39,8 +41,8 @@
         <el-form-item label="电话"><el-input v-model="form.phone" /></el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">
-            <el-radio :value="0">正常</el-radio>
-            <el-radio :value="1">停用</el-radio>
+            <el-radio :label="0">正常</el-radio>
+            <el-radio :label="1">停用</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
@@ -83,7 +85,8 @@ async function loadData() {
 function openDialog(row?: DeptTreeVO, isEdit = false, parentId?: number) {
   if (isEdit && row) {
     dialogTitle.value = '编辑部门'
-    Object.assign(form, { ...row })
+    const { id, parentId, deptName, orderNum, leader, phone, status } = row
+    Object.assign(form, { id, parentId, deptName, orderNum, leader, phone, status })
   } else {
     dialogTitle.value = '新增部门'
     Object.assign(form, { id: undefined, parentId: parentId ?? 0, deptName: '', orderNum: 0, leader: '', phone: '', status: 0 })

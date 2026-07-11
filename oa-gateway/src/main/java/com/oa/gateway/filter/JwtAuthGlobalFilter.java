@@ -40,10 +40,12 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
 
+        // 白名单放行
         if (SecurityConstants.isWhiteListed(path)) {
             return chain.filter(exchange);
         }
 
+        // 获取 Token
         String authHeader = request.getHeaders().getFirst(SecurityConstants.TOKEN_HEADER);
         if (!StringUtils.hasText(authHeader) || !authHeader.startsWith(SecurityConstants.TOKEN_PREFIX)) {
             return unauthorized(exchange.getResponse(), "未登录或Token无效");
@@ -67,10 +69,14 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
                         }
                         String roles = loginUser.getRoles() != null
                                 ? String.join(",", loginUser.getRoles()) : "";
+
+                        // ✅ 修复：传递所有用户信息和原始 Token 到下游
                         ServerHttpRequest.Builder builder = request.mutate()
                                 .header(SecurityConstants.USER_ID_HEADER, String.valueOf(userId))
                                 .header(SecurityConstants.USERNAME_HEADER, username)
-                                .header(SecurityConstants.ROLES_HEADER, roles);
+                                .header(SecurityConstants.ROLES_HEADER, roles)
+                                .header(SecurityConstants.TOKEN_HEADER, authHeader);  // ✅ 传递原始 Token
+
                         if (loginUser.getDeptId() != null) {
                             builder.header(SecurityConstants.DEPT_ID_HEADER, String.valueOf(loginUser.getDeptId()));
                         }
